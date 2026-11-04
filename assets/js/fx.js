@@ -1,13 +1,8 @@
-// Visual extras: pixel knight mascot, XP bar + achievements, card tilt, hero particles.
+// Visual extras: pixel knight mascot, XP bar, achievements panel, hidden gnome, card tilt, hero particles.
 // Everything is optional decoration; the page works the same without this file.
 (() => {
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
-
-  const store = {
-    get(k) { try { return JSON.parse(sessionStorage.getItem(k)); } catch { return null; } },
-    set(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch {} },
-  };
 
   // ---------- Pixel knight ----------
   const PALETTE = {
@@ -119,32 +114,141 @@
   });
 
   // ---------- Achievements ----------
-  const ACHIEVEMENTS = {
-    first: { title: "First quest", text: "Opened a project" },
-    explorer: { title: "Explorer", text: "Opened 3 projects" },
-    gallery: { title: "Screenshot hunter", text: "Browsed a gallery" },
-    squire: { title: "Squire", text: "Said hi to the knight" },
-    levelup: { title: "Level up!", text: "Reached the end of the portfolio" },
-    gnome: { title: "Gnome spotter", text: "Caught the hidden gnome" },
+  // Progress lives in memory only: nothing is stored in the browser, so every visit starts fresh.
+  const ICON_PALETTE = {
+    k: "#14161c", w: "#f2f5fa", s: "#c9d0dc", d: "#8a93a6", y: "#ffb648", Y: "#c47f1e",
+    b: "#7a4a24", r: "#e2504a", R: "#a3302c", B: "#4f7be0", N: "#2c4a9a", t: "#6fd6c4", f: "#f2c29a",
   };
-  const unlocked = new Set(store.get("achievements") ?? []);
+  const ICONS = {
+    sword: ["......sww", ".....sws.", "....sws..", "...sws...", ".y.ws....", "..yw.....", "..yy.....", ".b..y....", "b........"],
+    compass: ["..YYYYY..", ".YwwrwwY.", "YwwwrwwwY", "YwwrrrwwY", "YwwwywwwY", "YwwdddwwY", "YwwwdwwwY", ".YwwdwwY.", "..YYYYY.."],
+    crown: [".........", "y...y...y", "yy.yyy.yy", "yyyyyyyyy", "yyryyyByy", "yyyyyyyyy", "YYYYYYYYY", ".........", "........."],
+    camera: [".........", "..ddd....", "ddddddddd", "dsswwwssd", "dswNNNwsd", "dswNtNwsd", "dswNNNwsd", "dsswwwssd", "ddddddddd"],
+    shield: [".NNNNNNN.", "NBBBwBBBN", "NBBBwBBBN", "NwwwwwwwN", "NBBBwBBBN", ".NBBwBBN.", ".NBBwBBN.", "..NBBBN..", "...NNN..."],
+    book: ["RRRRRRR..", "RyyyyyRw.", "RRRRRRRw.", "RRyyyRRw.", "RRRRRRRw.", "RRRRRRRw.", "RRRRRRRw.", "RRRRRRRw.", "Rwwwwwww."],
+    chat: [".........", ".ttttttt.", "ttttttttt", "ttwtwtwtt", "ttttttttt", ".ttttttt.", "..tt.....", ".t.......", "........."],
+    star: ["....y....", "....y....", "...yyy...", "yyyyyyyyy", ".yyyyyyy.", "..yyyyy..", "..yy.yy..", ".yy...yy.", "........."],
+    hat: ["....r....", "...rr....", "...rrr...", "..rrrr...", "..rrrrr..", ".rrrrrrr.", ".fffffff.", ".wwwwwww.", "..wwwww.."],
+    cup: [".yyyyyyy.", "yyyyyyyyy", "y.yyyyy.y", "y.yyyyy.y", ".yyyyyyy.", "...yyy...", "....y....", "..YYYYY..", "..YYYYY.."],
+  };
+  function drawIcon(canvas, rows) {
+    canvas.width = 9; canvas.height = 9;
+    const ctx = canvas.getContext("2d");
+    rows.forEach((row, y) => [...row].forEach((ch, x) => {
+      if (!ICON_PALETTE[ch]) return;
+      ctx.fillStyle = ICON_PALETTE[ch];
+      ctx.fillRect(x, y, 1, 1);
+    }));
+  }
+
+  const projectCount = document.querySelectorAll("#grid .card").length;
+  const ACHIEVEMENTS = {
+    first: { title: "First quest", text: "Open a project", icon: "sword" },
+    explorer: { title: "Explorer", text: "Open 3 projects", icon: "compass" },
+    completionist: { title: "Completionist", text: `Open all ${projectCount} projects`, icon: "crown" },
+    gallery: { title: "Screenshot hunter", text: "Browse a gallery", icon: "camera" },
+    squire: { title: "Squire", text: "Say hi to the knight", icon: "shield" },
+    lore: { title: "Lore reader", text: "Read the About section", icon: "book" },
+    recruiter: { title: "Recruiter mode", text: "Head to LinkedIn", icon: "chat" },
+    levelup: { title: "Level up!", text: "Reach the end of the portfolio", icon: "star" },
+    gnome: { title: "Gnome spotter", text: "Catch the hidden gnome", icon: "hat", secret: true },
+    all: { title: "100%", text: "Unlock every achievement", icon: "cup" },
+  };
+  const ids = Object.keys(ACHIEVEMENTS);
+  const unlocked = new Set();
   const toasts = document.createElement("div");
   toasts.className = "toasts";
   toasts.setAttribute("aria-live", "polite");
   document.body.append(toasts);
 
+  // Trophy button in the nav, plus a panel listing every achievement.
+  const trophyBtn = document.createElement("button");
+  trophyBtn.className = "trophy-btn";
+  trophyBtn.innerHTML = `<canvas aria-hidden="true"></canvas><span class="trophy-btn__count"></span>`;
+  drawIcon(trophyBtn.querySelector("canvas"), ICONS.cup);
+  document.querySelector(".nav__inner")?.append(trophyBtn);
+  const trophyCount = trophyBtn.querySelector(".trophy-btn__count");
+
+  const panel = document.createElement("dialog");
+  panel.className = "trophies";
+  panel.setAttribute("aria-labelledby", "trophies-title");
+  panel.innerHTML = `<div class="trophies__head">
+      <h2 id="trophies-title">Achievements</h2>
+      <button class="trophies__close" aria-label="Close" data-close>×</button>
+    </div>
+    <p class="trophies__progress"></p>
+    <div class="trophies__bar"><div></div></div>
+    <ul class="trophies__list"></ul>
+    <p class="trophies__note">Progress resets on every visit. Nothing is saved in your browser.</p>`;
+  document.body.append(panel);
+  const list = panel.querySelector(".trophies__list");
+  const items = {};
+  for (const id of ids) {
+    const li = document.createElement("li");
+    li.className = "trophy";
+    li.innerHTML = `<canvas aria-hidden="true"></canvas><span><b></b><small></small></span>`;
+    drawIcon(li.querySelector("canvas"), ICONS[ACHIEVEMENTS[id].icon]);
+    list.append(li);
+    items[id] = li;
+  }
+
+  function renderTrophies() {
+    const n = unlocked.size, total = ids.length;
+    trophyCount.textContent = `${n}/${total}`;
+    trophyBtn.setAttribute("aria-label", `Achievements, ${n} of ${total} unlocked`);
+    panel.querySelector(".trophies__progress").textContent = `${n} of ${total} unlocked`;
+    panel.querySelector(".trophies__bar div").style.transform = `scaleX(${n / total})`;
+    for (const id of ids) {
+      const a = ACHIEVEMENTS[id], li = items[id], done = unlocked.has(id);
+      const hidden = a.secret && !done;
+      li.classList.toggle("is-unlocked", done);
+      li.classList.toggle("is-secret", hidden);
+      li.querySelector("b").textContent = hidden ? "???" : a.title;
+      li.querySelector("small").textContent = hidden ? "A secret. Keep an eye on the edges." : a.text;
+    }
+  }
+  renderTrophies();
+
+  trophyBtn.addEventListener("click", () => panel.showModal());
+  panel.addEventListener("click", (e) => {
+    if (e.target === panel || e.target.closest("[data-close]")) panel.close();
+  });
+  panel.addEventListener("close", () => {
+    for (const li of Object.values(items)) li.classList.remove("is-new");
+  });
+
   function unlock(id) {
-    if (unlocked.has(id)) return;
+    if (unlocked.has(id) || !ACHIEVEMENTS[id]) return;
     unlocked.add(id);
-    store.set("achievements", [...unlocked]);
     const a = ACHIEVEMENTS[id];
-    const el = document.createElement("div");
+    const el = document.createElement("button");
     el.className = "toast";
-    el.innerHTML = `<span class="toast__icon" aria-hidden="true">★</span>
+    el.innerHTML = `<canvas class="toast__icon" aria-hidden="true"></canvas>
       <span><small>Achievement unlocked</small><b>${a.title}</b>${a.text}</span>`;
+    drawIcon(el.querySelector("canvas"), ICONS[a.icon]);
+    el.addEventListener("click", () => panel.showModal());
     toasts.append(el);
     setTimeout(() => el.classList.add("is-leaving"), 3200);
     setTimeout(() => el.remove(), 3700);
+
+    items[id].classList.add("is-new");
+    trophyBtn.classList.remove("is-bumping");
+    void trophyBtn.offsetWidth;
+    trophyBtn.classList.add("is-bumping");
+    renderTrophies();
+
+    if (unlocked.size === 1) {
+      setTimeout(() => {
+        if (!mascot.classList.contains("is-talking")) say("Check your trophies up top!", 2600);
+      }, 3000);
+    }
+    if (id !== "all" && unlocked.size === ids.length - 1) {
+      setTimeout(() => {
+        unlock("all");
+        hop(); say("100%! You found everything.", 3600);
+        if (!gnome.classList.contains("is-peeking")) peekGnome(true);
+      }, 1200);
+    }
   }
 
   const opened = new Set();
@@ -154,9 +258,21 @@
       opened.add(card.dataset.id);
       unlock("first");
       if (opened.size >= 3) unlock("explorer");
+      if (projectCount && opened.size >= projectCount) unlock("completionist");
     }
     if (e.target.closest("[data-shot]")) unlock("gallery");
+    if (e.target.closest('a[href*="linkedin.com"]')) unlock("recruiter");
   });
+
+  // Lore reader: the About text stays on screen for a couple of seconds.
+  const aboutText = document.querySelector(".about__text");
+  if (aboutText) {
+    let loreTimer;
+    new IntersectionObserver(([entry], obs) => {
+      clearTimeout(loreTimer);
+      if (entry.isIntersecting) loreTimer = setTimeout(() => { unlock("lore"); obs.disconnect(); }, 2500);
+    }, { threshold: 0.6 }).observe(aboutText);
+  }
 
   // ---------- Hidden gnome (easter egg) ----------
   // Every so often a gnome peeks in from the left or right edge. Click it and it hides.
@@ -173,8 +289,9 @@
     clearTimeout(gnomeTimer);
     gnomeTimer = setTimeout(peekGnome, min + Math.random() * spread);
   }
-  function peekGnome() {
-    if (document.hidden || document.querySelector("dialog[open]")) return scheduleGnome(8000, 8000);
+  function peekGnome(force = false) {
+    clearTimeout(gnomeTimer);
+    if (!force && (document.hidden || document.querySelector("dialog[open]"))) return scheduleGnome(8000, 8000);
     const side = Math.random() < 0.5 ? "left" : "right";
     gnome.className = `gnome gnome--${side}`;
     gnome.style.top = `${22 + Math.random() * 46}%`;

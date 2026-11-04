@@ -274,10 +274,64 @@ h1, h2, h3 { line-height: 1.15; margin: 0; }
 .toast.is-leaving { opacity: 0; translate: -12px 0; transition: opacity .4s, translate .4s; }
 .toast small { display: block; font: 500 10px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--warm); }
 .toast b { display: block; color: var(--text); font-weight: 600; }
+.toast { font-family: inherit; text-align: left; cursor: pointer; }
 .toast__icon {
-  display: grid; place-items: center; width: 32px; height: 32px; flex: none;
-  background: rgb(255 182 72 / .12); border-radius: 6px; color: var(--warm); font-size: 18px;
+  display: block; width: 32px; height: 32px; padding: 6px; flex: none;
+  background: rgb(255 182 72 / .12); border-radius: 6px; image-rendering: pixelated;
 }
+
+/* Trophy button (nav) */
+.nav__inner { gap: 20px; }
+.nav__links { margin-left: auto; }
+.trophy-btn {
+  display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px 0 10px;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--bg-2); color: var(--muted);
+  font: 500 12px var(--mono); cursor: pointer; transition: border-color .2s, color .2s;
+}
+.trophy-btn:hover { border-color: var(--warm); color: var(--text); }
+.trophy-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.trophy-btn canvas { width: 18px; height: 18px; image-rendering: pixelated; }
+.trophy-btn.is-bumping { animation: bump .5s cubic-bezier(.3, 1.6, .5, 1); border-color: var(--warm); color: var(--text); }
+@keyframes bump { 40% { transform: scale(1.18); } }
+
+/* Achievements panel */
+.trophies {
+  width: min(620px, 100% - 32px); max-height: calc(100dvh - 32px); padding: 22px 22px 18px;
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); color: var(--text);
+}
+.trophies::backdrop { background: rgb(5 7 10 / .7); backdrop-filter: blur(4px); }
+.trophies__head { display: flex; align-items: center; justify-content: space-between; }
+.trophies__head h2 { font-size: 20px; }
+.trophies__close {
+  width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line);
+  background: none; color: var(--text); font-size: 20px; line-height: 1; cursor: pointer;
+}
+.trophies__progress { margin: 6px 0 10px; font: 500 12px var(--mono); color: var(--warm); letter-spacing: .04em; }
+.trophies__bar { height: 6px; border-radius: 6px; background: var(--line); overflow: hidden; margin-bottom: 16px; }
+.trophies__bar div {
+  height: 100%; transform-origin: left; transition: transform .6s ease;
+  background: linear-gradient(90deg, var(--accent), var(--warm));
+}
+.trophies__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; }
+.trophy {
+  display: flex; align-items: center; gap: 12px; padding: 8px 10px;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--bg-2);
+}
+.trophy canvas {
+  width: 40px; height: 40px; padding: 7px; flex: none; border-radius: 8px;
+  background: rgb(255 255 255 / .04); image-rendering: pixelated;
+  filter: grayscale(1); opacity: .6; transition: filter .5s, opacity .5s;
+}
+.trophy b { display: block; font-size: 14px; font-weight: 600; color: var(--muted); }
+.trophy small { display: block; font-size: 12px; color: #6b7384; }
+.trophy.is-secret canvas { filter: brightness(0) invert(.45); opacity: .6; }
+.trophy.is-unlocked { border-color: rgb(255 182 72 / .35); }
+.trophy.is-unlocked canvas { filter: none; opacity: 1; background: rgb(255 182 72 / .12); }
+.trophy.is-unlocked b { color: var(--text); }
+.trophy.is-unlocked small { color: var(--muted); }
+.trophy.is-new canvas { animation: shine 1.2s ease-out; }
+@keyframes shine { 0% { transform: scale(.6); } 40% { transform: scale(1.15); box-shadow: 0 0 18px rgb(255 182 72 / .7); } }
+.trophies__note { margin: 14px 0 0; font-size: 11px; color: #6b7384; text-align: center; }
 @keyframes toast-in { from { opacity: 0; translate: -24px 0; } }
 
 /* Responsive */
@@ -288,8 +342,11 @@ h1, h2, h3 { line-height: 1.15; margin: 0; }
 }
 @media (max-width: 640px) {
   .brand__label { display: none; }
-  .nav__links { gap: 16px; }
-  .nav__links a { font-size: 12px; }
+  .nav__inner { gap: 12px; }
+  .nav__links { gap: 12px; }
+  .nav__links a { font-size: 11px; letter-spacing: .04em; }
+  .trophy-btn { padding: 0 9px 0 7px; gap: 5px; height: 32px; }
+  .trophy-btn canvas { width: 16px; height: 16px; }
   .hero { padding: 56px 0 48px; }
   .status { margin-left: 0; width: 100%; }
   .section { padding: 56px 0; }
