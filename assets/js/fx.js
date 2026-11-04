@@ -15,6 +15,19 @@
     r: "#e2504a", R: "#a3302c", B: "#4f7be0", N: "#2c4a9a",
     y: "#ffb648", Y: "#c47f1e", w: "#e8f4ff", b: "#7a4a24", p: "#f2c29a",
   };
+  // Hidden gnome sprite (16x20), with its own palette.
+  const GNOME_PALETTE = {
+    k: "#14161c", r: "#e2504a", R: "#a3302c", h: "#ff8a7a", f: "#f2c29a", n: "#e07a62",
+    W: "#f2f5fa", g: "#b9c2d0", B: "#5aa9e0", N: "#2f6fae", y: "#9a6a2a", Y: "#ffd36b",
+    b: "#7a4a24", w: "#e8eef5", d: "#9aa3b2",
+  };
+  const GNOME = [
+    "........k", ".......krk", ".......khk", "......khRk", "......khRk",
+    ".....khrRk", ".....khrrRk", "....khrrrRk", "....krrrrrRk",
+    "...kWggffggWk", "...WffkffkffW", "..kWWWfnnfWWWk", "..kWWWWWWWWWWk",
+    "..kBWWWWWWWWBk", "..kBBgWWWWgBBk", "..kNBBBggBBBNk", "..kyyyyYYyyyyk",
+    "...kbbbkkbbbk", "..kwwwdkkwwwdk",
+  ];
   const KNIGHT = [
     "......rrr",
     ".....rrRr",
@@ -32,14 +45,14 @@
     "..kkkkk..kkkkk",
   ];
 
-  function drawSprite(canvas, rows) {
-    const w = 16, h = 16;
+  function drawSprite(canvas, rows, palette = PALETTE, h = 16) {
+    const w = 16;
     canvas.width = w; canvas.height = h;
     const ctx = canvas.getContext("2d");
     rows.forEach((row, y) =>
       [...row.padEnd(w, ".")].forEach((ch, x) => {
-        if (!PALETTE[ch]) return;
-        ctx.fillStyle = PALETTE[ch];
+        if (!palette[ch]) return;
+        ctx.fillStyle = palette[ch];
         ctx.fillRect(x, y + 1, 1, 1);
       })
     );
@@ -112,6 +125,7 @@
     gallery: { title: "Screenshot hunter", text: "Browsed a gallery" },
     squire: { title: "Squire", text: "Said hi to the knight" },
     levelup: { title: "Level up!", text: "Reached the end of the portfolio" },
+    gnome: { title: "Gnome spotter", text: "Caught the hidden gnome" },
   };
   const unlocked = new Set(store.get("achievements") ?? []);
   const toasts = document.createElement("div");
@@ -143,6 +157,44 @@
     }
     if (e.target.closest("[data-shot]")) unlock("gallery");
   });
+
+  // ---------- Hidden gnome (easter egg) ----------
+  // Every so often a gnome peeks in from the left or right edge. Click it and it hides.
+  const gnome = document.createElement("button");
+  gnome.className = "gnome";
+  gnome.setAttribute("aria-label", "A gnome peeking in. Click to catch it");
+  gnome.tabIndex = -1;
+  gnome.innerHTML = "<canvas></canvas>";
+  document.body.append(gnome);
+  drawSprite(gnome.firstElementChild, GNOME, GNOME_PALETTE, 20);
+
+  let gnomeTimer;
+  function scheduleGnome(min = 8000, spread = 10000) {
+    clearTimeout(gnomeTimer);
+    gnomeTimer = setTimeout(peekGnome, min + Math.random() * spread);
+  }
+  function peekGnome() {
+    if (document.hidden || document.querySelector("dialog[open]")) return scheduleGnome(8000, 8000);
+    const side = Math.random() < 0.5 ? "left" : "right";
+    gnome.className = `gnome gnome--${side}`;
+    gnome.style.top = `${22 + Math.random() * 46}%`;
+    gnome.tabIndex = 0;
+    requestAnimationFrame(() => requestAnimationFrame(() => gnome.classList.add("is-peeking")));
+    gnomeTimer = setTimeout(hideGnome, 4200);
+  }
+  function hideGnome(caught = false) {
+    gnome.classList.remove("is-peeking");
+    gnome.classList.toggle("is-caught", caught);
+    gnome.tabIndex = -1;
+    scheduleGnome(caught ? 20000 : 8000);
+  }
+  gnome.addEventListener("click", () => {
+    if (!gnome.classList.contains("is-peeking")) return;
+    hideGnome(true);
+    if (!unlocked.has("gnome")) { hop(); say("Wait... was that a gnome?!", 2600); }
+    unlock("gnome");
+  });
+  scheduleGnome(5000, 5000);
 
   // ---------- XP bar ----------
   const xp = document.createElement("div");

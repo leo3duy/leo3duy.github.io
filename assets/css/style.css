@@ -239,6 +239,28 @@ h1, h2, h3 { line-height: 1.15; margin: 0; }
 }
 .mascot.is-talking .mascot__bubble { opacity: 1; translate: 0 0; }
 @keyframes idle { 50% { translate: 0 -2px; } }
+
+/* Hidden gnome: peeks sideways from a screen edge, head pointing into the page */
+.gnome {
+  position: fixed; z-index: 24; width: 75px; height: 60px; padding: 0; border: 0;
+  background: none; cursor: pointer; overflow: hidden; visibility: hidden;
+  transition: transform .5s cubic-bezier(.3, 1.3, .5, 1), visibility 0s .5s;
+}
+.gnome canvas {
+  position: absolute; left: 50%; top: 50%; width: 60px; height: 75px;
+  margin: -37.5px 0 0 -30px; image-rendering: pixelated;
+}
+.gnome--left { left: 0; transform: translateX(-100%); }
+.gnome--left canvas { rotate: 90deg; }
+.gnome--right { right: 0; transform: translateX(100%); }
+.gnome--right canvas { rotate: -90deg; }
+.gnome.is-peeking { visibility: visible; transition: transform .5s cubic-bezier(.3, 1.3, .5, 1); }
+.gnome--left.is-peeking { transform: translateX(-24%); }
+.gnome--right.is-peeking { transform: translateX(24%); }
+.gnome.is-peeking canvas { animation: gnome-wiggle 1.6s ease-in-out infinite; }
+.gnome.is-caught { transition-duration: .18s, 0s; transition-delay: 0s, .18s; }
+.gnome:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+@keyframes gnome-wiggle { 50% { translate: 0 -3px; } }
 @keyframes hop { 40% { transform: translateY(-18px); } 70% { transform: translateY(0) scaleY(.9); } }
 
 /* Achievement toasts */
@@ -281,6 +303,8 @@ h1, h2, h3 { line-height: 1.15; margin: 0; }
   .mascot__body canvas { width: 44px; height: 44px; }
   .mascot__bubble { max-width: 180px; font-size: 11px; }
   .toasts { left: 10px; bottom: 10px; max-width: calc(100% - 80px); }
+  .gnome { width: 55px; height: 44px; }
+  .gnome canvas { width: 44px; height: 55px; margin: -27.5px 0 0 -22px; }
 }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
