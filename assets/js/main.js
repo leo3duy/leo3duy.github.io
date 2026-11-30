@@ -49,7 +49,7 @@
     modalBody.innerHTML = `
       <div data-media>${p.gallery?.length ? gallery(p) : cover(p, true)}</div>
       <div class="modal__content">
-        <span class="card__role">${esc(p.role)}${p.studio ? ` · ${esc(p.studio)}` : ""}</span>
+        <span class="card__role">${esc(p.role)}${p.studio ? (p.studioUrl ? ` at <a class="role-link" href="${esc(p.studioUrl)}" target="_blank" rel="noopener">${esc(p.studio)}</a>` : ` · ${esc(p.studio)}`) : ""}</span>
         <h3>${esc(p.title)}</h3>
         ${p.subtitle ? `<span class="card__subtitle">${esc(p.subtitle)}</span>` : ""}
         <p>${esc(p.summary)}</p>
