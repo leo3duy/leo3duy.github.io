@@ -18,6 +18,7 @@
   const chips = (p) =>
     `<li class="chip--cat chip--${p.category}">${CATEGORY_LABEL[p.category]}</li>` +
     (p.award ? `<li class="chip--award">🏆 ${esc(p.award)}</li><li class="chip--break" aria-hidden="true"></li>` : "") +
+    (p.play || p.itch ? `<li class="chip--play">▶ Playable</li>` : "") +
     (p.tech ?? []).map((t) => `<li class="chip--tech">${esc(t)}</li>`).join("") +
     p.platforms.map((t) => `<li>${esc(t)}</li>`).join("");
 
@@ -53,6 +54,8 @@
         <h3>${esc(p.title)}</h3>
         ${p.subtitle ? `<span class="card__subtitle">${esc(p.subtitle)}</span>` : ""}
         <p>${esc(p.summary)}</p>
+        ${p.play ? `<a class="btn btn--primary modal__play" href="${esc(p.play)}" target="_blank" rel="noopener">▶ Play in browser</a>` : ""}
+        ${p.itch ? `<a class="btn btn--primary modal__play" href="${esc(p.itch)}" target="_blank" rel="noopener">View on itch.io</a>` : ""}
         <ul class="list">${p.contributions.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>
         <ul class="chips">${chips(p)}${p.stages.map((s) => `<li>${stageLabel(s)}</li>`).join("")}</ul>
       </div>`;
