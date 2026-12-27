@@ -56,6 +56,7 @@
         <p>${esc(p.summary)}</p>
         ${p.play ? `<a class="btn btn--primary modal__play" href="${esc(p.play)}" target="_blank" rel="noopener">▶ Play in browser</a>` : ""}
         ${p.itch ? `<a class="btn btn--primary modal__play" href="${esc(p.itch)}" target="_blank" rel="noopener">View on itch.io</a>` : ""}
+        ${p.trailer ? `<a class="btn modal__play" href="${esc(p.trailer)}" target="_blank" rel="noopener">Watch trailer</a>` : ""}
         <ul class="list">${p.contributions.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>
         <ul class="chips">${chips(p)}${p.stages.map((s) => `<li>${stageLabel(s)}</li>`).join("")}</ul>
       </div>`;

@@ -4,6 +4,7 @@
 // tech: engine and language. platforms: where it shipped or runs.
 // play: URL of a playable web build, adds a "Play in browser" button (optional).
 // itch: itch.io page of a browser-playable game, adds a "View on itch.io" button (optional).
+// trailer: video URL, adds a "Watch trailer" button (optional).
 // award: short award label shown as a highlighted chip (optional).
 // stages: any of "idea", "prototype", "production", "launch", "liveops".
 
@@ -26,12 +27,13 @@ const PROJECTS = [
     studio: "@funnypotatogame",
     studioUrl: "https://x.com/funnypotatogame",
     itch: "https://funnypotatogames.itch.io/movingtowers",
+    trailer: "https://youtu.be/BngyfjzaxAk",
     tech: ["Godot 4.7", "GDScript"],
     platforms: ["Web", "Steam", "iOS", "Android"],
     stages: ["idea", "prototype", "production"],
     hue: 280,
-    image: "assets/img/mooving-towers.webp",
-    gallery: ["assets/img/mooving-towers-gameplay.webp", "assets/img/mooving-towers-gameplay-2.webp", "assets/img/mooving-towers-gameplay-3.webp"],
+    image: "assets/img/mooving-towers-title.webp",
+    gallery: ["assets/img/mooving-towers-gameplay.webp", "assets/img/mooving-towers-gameplay-2.webp", "assets/img/mooving-towers-gameplay-3.webp", "assets/img/mooving-towers-gameplay-4.webp", "assets/img/mooving-towers-gameplay-5.webp"],
     summary: "A co-op action roguelite with a tower defense twist: you don't build the towers, you play as them.",
     contributions: [
       "Co-designed the game, built around playing as the towers in co-op.",
