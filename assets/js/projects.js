@@ -1,4 +1,4 @@
-// Portfolio content, listed in this order (professional first). To add a project, add an entry here.
+// Portfolio content, listed in this order (featured personal projects, then professional, then the rest). To add a project, add an entry here.
 // image: path to a 16:9 cover (webp/jpg). Leave empty to show a colored placeholder.
 // gallery: images shown in the project detail instead of the cover (optional).
 // tech: engine and language. platforms: where it shipped or runs.
@@ -16,6 +16,48 @@ const STAGES = [
 ];
 
 const PROJECTS = [
+  // --- Featured personal projects ---
+  {
+    id: "mooving-towers",
+    category: "personal",
+    title: "Mooving Towers",
+    subtitle: "Porking Problems",
+    role: "Programmer & Co-Game Designer",
+    studio: "@funnypotatogame",
+    studioUrl: "https://x.com/funnypotatogame",
+    itch: "https://funnypotatogames.itch.io/movingtowers",
+    tech: ["Godot 4.7", "GDScript"],
+    platforms: ["Web", "Steam", "iOS", "Android"],
+    stages: ["idea", "prototype", "production"],
+    hue: 280,
+    image: "assets/img/mooving-towers.webp",
+    gallery: ["assets/img/mooving-towers-gameplay.webp", "assets/img/mooving-towers-gameplay-2.webp", "assets/img/mooving-towers-gameplay-3.webp"],
+    summary: "A co-op action roguelite with a tower defense twist: you don't build the towers, you play as them.",
+    contributions: [
+      "Co-designed the game, built around playing as the towers in co-op.",
+      "Programmed it in Godot 4.7 with GDScript.",
+    ],
+  },
+  {
+    id: "escuadron-de-juguete",
+    category: "personal",
+    title: "Toy Squad",
+    subtitle: "Escuadrón de juguete",
+    role: "Creator, AI-assisted development",
+    tech: ["Three.js", "JavaScript", "Claude Opus 5.6"],
+    platforms: ["Web"],
+    stages: ["idea", "prototype", "production", "launch"],
+    hue: 25,
+    play: "https://leo3duy.github.io/escuadron-de-juguete/",
+    image: "assets/img/escuadron-de-juguete.webp",
+    gallery: ["assets/img/escuadron-de-juguete.webp", "assets/img/escuadron-de-juguete-kitchen.webp", "assets/img/escuadron-de-juguete-bedroom.webp"],
+    summary: "A squad tactics game where four toy animals take on a gang of wind-up tin robots across three missions: the table, the kitchen and the bedroom at night. In Spanish.",
+    contributions: [
+      "Made with AI-assisted development, using Claude Opus 5.6.",
+      "Runs in any modern browser, with touch and mouse controls.",
+    ],
+  },
+
   // --- Professional (Ironhide Game Studio) ---
   {
     id: "legends-of-kingdom-rush",
@@ -164,46 +206,6 @@ const PROJECTS = [
     contributions: [
       "Co-designed the game from concept to playable build.",
       "Programmed it in Phaser 3 + TypeScript, running in any browser.",
-    ],
-  },
-  {
-    id: "mooving-towers",
-    category: "personal",
-    title: "Mooving Towers",
-    subtitle: "Porking Problems",
-    role: "Programmer & Co-Game Designer",
-    studio: "@funnypotatogame",
-    studioUrl: "https://x.com/funnypotatogame",
-    itch: "https://funnypotatogames.itch.io/movingtowers",
-    tech: ["Godot 4.7", "GDScript"],
-    platforms: ["Web", "Steam", "iOS", "Android"],
-    stages: ["idea", "prototype", "production"],
-    hue: 280,
-    image: "assets/img/mooving-towers.webp",
-    gallery: ["assets/img/mooving-towers-gameplay.webp", "assets/img/mooving-towers-gameplay-2.webp", "assets/img/mooving-towers-gameplay-3.webp"],
-    summary: "A co-op action roguelite with a tower defense twist: you don't build the towers, you play as them.",
-    contributions: [
-      "Co-designed the game, built around playing as the towers in co-op.",
-      "Programmed it in Godot 4.7 with GDScript.",
-    ],
-  },
-  {
-    id: "escuadron-de-juguete",
-    category: "personal",
-    title: "Escuadrón de juguete",
-    subtitle: "Toy Squad",
-    role: "Creator, AI-assisted development",
-    tech: ["Three.js", "JavaScript", "Claude Opus 5.6"],
-    platforms: ["Web"],
-    stages: ["idea", "prototype", "production", "launch"],
-    hue: 25,
-    play: "https://leo3duy.github.io/escuadron-de-juguete/",
-    image: "assets/img/escuadron-de-juguete.webp",
-    gallery: ["assets/img/escuadron-de-juguete.webp", "assets/img/escuadron-de-juguete-kitchen.webp", "assets/img/escuadron-de-juguete-bedroom.webp"],
-    summary: "A squad tactics game where four toy animals take on a gang of wind-up tin robots across three missions: the table, the kitchen and the bedroom at night. In Spanish.",
-    contributions: [
-      "Made with AI-assisted development, using Claude Opus 5.6.",
-      "Runs in any modern browser, with touch and mouse controls.",
     ],
   },
 ];
