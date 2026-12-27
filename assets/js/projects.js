@@ -21,7 +21,7 @@ const PROJECTS = [
   {
     id: "mooving-towers",
     category: "personal",
-    title: "Mooving Towers",
+    title: "Moving Towers",
     subtitle: "Porking Problems",
     role: "Programmer & Co-Game Designer",
     studio: "@funnypotatogame",
