@@ -50,6 +50,7 @@ const PROJECTS = [
     platforms: ["Web"],
     stages: ["idea", "prototype", "production", "launch"],
     hue: 25,
+    play: "https://leo3duy.github.io/escuadron-de-juguete/",
     image: "assets/img/escuadron-de-juguete-kitchen.webp",
     gallery: ["assets/img/escuadron-de-juguete-kitchen.webp", "assets/img/escuadron-de-juguete.webp", "assets/img/escuadron-de-juguete-bedroom.webp"],
     summary: "A squad tactics game where four toy animals take on a gang of wind-up tin robots across three missions: the table, the kitchen and the bedroom at night. In Spanish.",
