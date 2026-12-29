@@ -2,6 +2,7 @@
 // image: path to a 16:9 cover (webp/jpg). Leave empty to show a colored placeholder.
 // gallery: images shown in the project detail instead of the cover (optional).
 // tech: engine and language. platforms: where it shipped or runs.
+// hidden: true keeps the project here but off the site (optional).
 // play: URL of a playable web build, adds a "Play in browser" button (optional).
 // itch: itch.io page of a browser-playable game, adds a "View on itch.io" button (optional).
 // trailer: video URL, adds a "Watch trailer" button (optional).
@@ -209,4 +210,4 @@ const PROJECTS = [
       "Programmed it in Phaser 3 + TypeScript, running in any browser.",
     ],
   },
-];
+].filter((p) => !p.hidden);
